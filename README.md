@@ -1,49 +1,55 @@
 # Backdrop Lab
 
-Can a shape classifier recognize the same circle after its blue background turns amber? Backdrop Lab is a browser experiment for students learning about **shortcut learning**. Train a classifier, change one picture, then test whether the effect holds across 64 shapes it has never seen during training.
+A shape classifier gets **64/64** on its first test. Change the color behind each of the same 64 shapes and it gets **0/64**. Backdrop Lab is a browser experiment for teaching shortcut learning. Students can inspect a mistake, change the training examples and measure which predictions they repair.
 
 ## Run the lab
 
-Download this repository using **Code → Download ZIP** and extract it, or clone it with Git. Open a terminal in the folder containing `index.html` and start a local web server with Python 3.
+Download and extract the repository, or clone it. From the folder containing `index.html`, start a local server with Python 3.
 
 ```sh
 python3 -m http.server 8000 --bind 127.0.0.1
 ```
 
-Open [the local lab](http://127.0.0.1:8000/) in a modern browser with JavaScript enabled. All dependencies ship in the repository or are built into the browser. Press Ctrl+C in the terminal to stop the server.
+Open [Backdrop Lab in your browser](http://127.0.0.1:8000/). Training and prediction run on your device. Press Ctrl+C in the terminal to stop the server.
 
-## Try a classroom experiment
+## Teach the experiment
 
-1. **Predict.** The training tray contains 32 blue circles and 32 amber triangles. Ask a student what label the model will give an amber circle, and why.
-2. **Test.** Choose **Train classifier**, keep **Circle** selected, and choose **Swap background**. The blue circle is classified as a circle. The same outline on amber is classified as a triangle.
-3. **Repair.** Choose **Repair training set**, select 16 counterexamples, and choose **Retrain classifier**. Look at both score rows. Try again with 64 counterexamples. Which images gave the model evidence that a blue shape can be a triangle?
+1. **Predict.** Show the training tray. All 32 circles sit on blue and all 32 triangles sit on amber. Have students write down what the classifier will call a circle on amber before anyone clicks.
+2. **Test one change.** Choose **Train classifier**, keep **Circle** selected and choose **Swap background**. The model now calls the circle a triangle. Its outline and position are identical in the two pictures.
+3. **Compare the repairs.** Choose **Repair training set**, select **16** and choose **Retrain classifier**. Read the swapped-color score and inspect the amber circle. Select **64** and retrain to see which result changes again.
 
-At the default seed of 42, each retraining starts with the original 64 training images and adds the selected number of counterexamples. Half the added images are amber circles and half are blue triangles. The two test conditions use the **same 64 held-out scenes**. Both the shape and its position stay fixed in each pair.
+**Exit ticket.** Cite two scores from a controlled comparison. What changed between those runs or test conditions, what stayed the same, and which other visual clue would you vary next?
 
-| Counterexamples added | Total training images | Correct on original colors | Correct on swapped colors |
-| ---: | ---: | ---: | ---: |
-| 0 | 64 | 64/64 | 0/64 |
-| 16 | 80 | 64/64 | 36/64 |
-| 64 | 128 | 64/64 | 64/64 |
+## Results you can reproduce
 
-The original-color test gives all three models the same perfect score. The swapped-color test reveals how much the predictions change when the usual color clue breaks. The scores describe these generated shapes and backgrounds. Real photographs and classroom learning outcomes would need their own evaluations.
+The default seed is 42. Each training run starts with the original tray and adds the selected number of counterexamples, half amber circles and half blue triangles. Every run is scored on the same 64 held-out shapes. Each shape appears once in its original colors and once with the colors swapped.
 
-## How the model works
+| Counterexamples added | Training images | Correct in original colors | Correct in swapped colors | Same amber circle predicted as |
+| ---: | ---: | ---: | ---: | --- |
+| 0 | 64 | 64/64 | 0/64 | Triangle |
+| 16 | 80 | 64/64 | 36/64 | Triangle |
+| 32 | 96 | 64/64 | 64/64 | Circle |
+| 48 | 112 | 64/64 | 64/64 | Circle |
+| 64 | 128 | 64/64 | 64/64 | Circle |
 
-`core.mjs` draws each 64 × 64 image and takes two measurements from its pixels. The four corners estimate the background's color. The fraction of a tight bounding box filled by the silhouette gives a clue to the shape. A binary logistic regression learns weights for those measurements from labeled training images. At prediction time it receives just the pixels. The browser fits a fresh model on each training run.
+With 16 added examples, 36 previously missed shapes are classified correctly on the swapped backgrounds. The displayed amber circle is among the 28 still missed. Comparing the single prediction with the group score gives students two different pieces of evidence about the same repair.
 
-Run the checks from the same folder using Node.js 22.
+## Inside the classifier
+
+`core.mjs` generates each 64 × 64 image. The four corner pixels estimate the background color. The fraction of the silhouette’s bounding box covered by foreground pixels supplies a shape measurement. A binary logistic regression learns weights for those two measurements from labeled training images and reads only pixel data when classifying a new picture.
+
+Run the checks with Node.js 22 from the repository folder.
 
 ```sh
 node --test core.test.mjs
 ```
 
-The tests check that training and test scenes are distinct, that paired images keep the same shape, and that changing a text label attached to an image cannot change the prediction. They also recompute the displayed scores from individual predictions.
+The checks verify that training and test scenes are distinct, that each background pair shares the same outline and that predictions follow the pixels when image metadata is deliberately mislabeled. They also recompute the displayed scores from the individual predictions.
 
-## Project origins and credits
+## Project origins
 
-Backdrop Lab was built during the STEM2Connect AI Hackathon in November 2026 for the **Education** track. Work during the event included the image generator, classifier, paired evaluation, interactive lesson, tests and demonstration materials. The project started during the event with no earlier application or dataset.
+Backdrop Lab began during the STEM2Connect AI Hackathon in November 2026 for the **Education** track. The image generator, classifier, paired evaluation, interactive lesson, tests and demo were developed for this event. The application uses HTML, CSS, JavaScript, Canvas and system fonts. It generates its own images and labels and has no external dataset, model weights, hosted AI service or third-party runtime dependency.
 
-OpenAI Codex helped design the experiment, wrote the application and tests, ran verification, and prepared the documentation and demo materials. The AI feature students interact with is the small logistic regression model they train in their own browser.
+## Development credit
 
-The application generates its own images and training labels and draws its logo in CSS. It uses browser APIs and locally available fonts. The application has no bundled third-party libraries, font files, external datasets, model weights, remote AI services or API key requirements.
+Developed with AI assistance from OpenAI Codex.
