@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="A hands-on experiment in shortcut learning. Train a shape classifier and discover what happens when just the background changes.">
+  <title>Backdrop Lab · The shape experiment</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <header><div class="top wrap"><a class="brand" href="./" aria-label="Backdrop Lab home"><span class="mark" aria-hidden="true"></span>Backdrop Lab</a><button id="guide" class="plain">Field guide <span aria-hidden="true">↗</span></button></div></header>
+  <main class="wrap">
+    <section class="intro"><div><p class="eyebrow">Machine learning &nbsp;/&nbsp; Classroom experiment</p>
+      <h1>What did the model <em>learn?</em></h1>
+      <p>Train a shape classifier. Change one thing about its world. See which clue it trusts.</p></div>
+    </section>
+    <div class="steps" aria-label="Experiment stages"><span>01 &nbsp; Build</span><span>02 &nbsp; Test</span><span>03 &nbsp; Repair</span></div>
+    <div class="layout"><section id="bench" aria-label="Experiment workbench"><p>Loading the experiment…</p></section>
+      <aside id="notes" aria-label="Lab notebook"></aside></div>
+    <p id="announce" class="sr" role="status"></p>
+    <noscript>Enable JavaScript to train the classifier in your browser.</noscript>
+  </main>
+  <footer class="wrap">Backdrop Lab <span>Local computation · Synthetic images</span></footer>
+  <dialog id="manual" aria-labelledby="manual-heading"><h2 id="manual-heading">Field guide</h2>
+    <h3>Shortcut learning</h3><p>A model can earn a high score by using a clue that happens to work in its training environment. Here, both the outline and the backdrop can carry information about the label.</p>
+    <h3>A controlled comparison</h3><p>Swap the color behind one shape. Holding its outline and position fixed lets you test whether the background affects this prediction.</p>
+    <h3>What counts as a repair?</h3><p>Compare both test sets before and after training with counterexamples. The two scores describe this small image generator. Real photographs introduce many more ways for a classifier to fail.</p>
+    <form method="dialog"><button class="primary">Back to experiment</button></form>
+  </dialog>
+  <script type="module" src="./app.mjs"></script>
+</body></html>
